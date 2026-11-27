@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico energético gratuito – Tacna</title>
+<meta name="description" content="Conozca cuánta energía usa, qué equipo consume más y si un sistema solar le conviene. Gratis.">
+<style>
+:root{--g:#1f6f43;--g2:#e8f3ec;--tx:#1d1d1d;--mu:#5f6b63;--bd:#d9e2dc;--am:#f4b400}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tx);background:#f6f8f6;line-height:1.45}
+header{background:var(--g);color:#fff;padding:18px 18px 22px}
+header h1{margin:0 0 4px;font-size:1.3rem}
+header p{margin:0;opacity:.9;font-size:.95rem}
+main{max-width:560px;margin:0 auto;padding:14px}
+.prog{display:flex;gap:6px;margin:4px 0 14px}
+.prog span{flex:1;height:6px;border-radius:3px;background:var(--bd)}
+.prog span.on{background:var(--g)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 4px;color:var(--g)}
+.hint{color:var(--mu);font-size:.88rem;margin:0 0 12px}
+label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:1rem;background:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--bd);border-radius:999px;padding:9px 14px;background:#fff;font-size:.93rem;cursor:pointer}
+.opt.sel{background:var(--g);border-color:var(--g);color:#fff}
+.eqs{display:grid;grid-template-columns:1fr;gap:8px}
+.eq{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:12px;padding:10px}
+.eq .ic{font-size:1.5rem;width:34px;text-align:center}
+.eq .nm{flex:1;font-size:.93rem}
+.eq .nm small{display:block;color:var(--mu);font-size:.78rem}
+.ct{display:flex;align-items:center;gap:6px}
+.ct button{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:#fff;font-size:1.2rem;cursor:pointer}
+.ct output{min-width:22px;text-align:center;font-weight:700}
+.eq.has{border-color:var(--g);background:var(--g2)}
+.nav{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;padding:14px;border-radius:12px;border:0;font-size:1rem;font-weight:700;cursor:pointer}
+.pri{background:var(--g);color:#fff}
+.sec{background:#fff;color:var(--g);border:1px solid var(--g)}
+.wa{background:#25d366;color:#fff;display:block;text-align:center;text-decoration:none;padding:15px;border-radius:12px;font-weight:700;margin-top:10px}
+.big{font-size:1.9rem;font-weight:800;color:var(--g);margin:0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef2ef;font-size:.95rem}
+.row:last-child{border-bottom:0}
+.row b{text-align:right}
+.bar{height:10px;border-radius:5px;background:var(--g);margin-top:4px}
+.tip{background:#fff8e6;border:1px solid #f5d88a;border-radius:12px;padding:12px;margin-top:10px;font-size:.93rem}
+.err{color:#b3261e;font-size:.88rem;min-height:1.2em;margin-top:6px}
+.hide{display:none}
+footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 14px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>☀️ Diagnóstico energético gratuito</h1>
+  <p>Conozca cuánta energía usa, qué equipo consume más y si la energía solar le conviene. Toma 3 minutos.</p>
+</header>
+<main>
+  <div class="prog" id="prog"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <!-- Paso 1 -->
+  <section class="card step" data-step="0">
+    <h2>1. Su lugar</h2>
+    <p class="hint">Datos básicos para entender su caso.</p>
+    <label for="nombre">Su nombre</label>
+    <input id="nombre" autocomplete="name" placeholder="Ej.: Rosa Mamani">
+    <label for="zona">Distrito o zona</label>
+    <select id="zona">
+      <option value="">Elegir…</option>
+      <option>Tacna (Cercado)</option><option>Gregorio Albarracín</option><option>Ciudad Nueva</option>
+      <option>Alto de la Alianza</option><option>Pocollay</option><option>Calana</option><option>Pachía</option>
+      <option>La Yarada – Los Palos</option><option>Sama</option><option>Inclán</option><option>Otro</option>
+    </select>
+    <label>¿Para qué lugar es?</label>
+    <div class="opts" data-name="tipo">
+      <button type="button" class="opt">Casa</button><button type="button" class="opt">Negocio</button>
+      <button type="button" class="opt">Casa con negocio</button><button type="button" class="opt">Chacra o lugar sin red</button>
+    </div>
+    <label>¿Cuántos pisos tiene?</label>
+    <div class="opts" data-name="pisos">
+      <button type="button" class="opt">1</button><button type="button" class="opt">2</button><button type="button" class="opt">3</button><button type="button" class="opt">4 o más</button>
+    </div>
+    <label>¿Tiene azotea o techo libre que reciba sol?</label>
+    <div class="opts" data-name="techo">
+      <button type="button" class="opt">Sí</button><button type="button" class="opt">No</button><button type="button" class="opt">No sé</button>
+    </div>
+    <label>¿Se corta la energía en su zona?</label>
+    <div class="opts" data-name="cortes">
+      <button type="button" class="opt">Nunca</button><button type="button" class="opt">A veces</button><button type="button" class="opt">Seguido</button>
+    </div>
+    <div class="err" id="e0"></div>
+    <div class="nav"><button class="btn pri" data-next>Siguiente</button></div>
+  </section>
+
+  <!-- Paso 2 -->
+  <section class="card step hide" data-step="1">
+    <h2>2. Su recibo de energía</h2>
+    <p class="hint">Está en su recibo de Electrosur: «Consumo facturado» (kWh) y «Total a pagar». Si no lo tiene a la mano, puede dejarlo en blanco.</p>
+    <label for="kwh">Consumo del último mes (kWh)</label>
+    <input id="kwh" type="number" inputmode="decimal" min="0" placeholder="Ej.: 219">
+    <label for="monto">Total a pagar (S/)</label>
+    <input id="monto" type="number" inputmode="decimal" min="0" placeholder="Ej.: 222.30">
+    <div class="err" id="e1"></div>
+    <div class="nav"><button class="btn sec" data-prev>Atrás</button><button class="btn pri" data-next>Siguiente</button></div>
+  </section>
+
+  <!-- Paso 3 -->
+  <section class="card step hide" data-step="2">
+    <h2>3. Sus equipos</h2>
+    <p class="hint">Marque cuántos tiene de cada uno. No hace falta que sea exacto.</p>
+    <div class="eqs" id="eqs"></div>
+    <div class="err" id="e2"></div>
+    <div class="nav"><button class="btn sec" data-prev>Atrás</button><button class="btn pri" data-next>Siguiente</button></div>
+  </section>
+
+  <!-- Paso 4 -->
+  <section class="card step hide" data-step="3">
+    <h2>4. ¿Qué busca?</h2>
+    <p class="hint">Puede elegir más de una.</p>
+    <div class="opts" data-name="objetivo" data-multi>
+      <button type="button" class="opt">Ahorrar en mi recibo</button>
+      <button type="button" class="opt">Tener energía cuando se corta</button>
+      <button type="button" class="opt">Energía en un lugar sin red</button>
+      <button type="button" class="opt">Solo quiero entender mi consumo</button>
+    </div>
+    <div class="err" id="e3"></div>
+    <div class="nav"><button class="btn sec" data-prev>Atrás</button><button class="btn pri" id="calc">Ver mi resultado</button></div>
+  </section>
+
+  <!-- Resultado -->
+  <section class="step hide" data-step="4" id="res">
+    <div class="card">
+      <h2>Su consumo</h2>
+      <p class="big" id="rCons"></p>
+      <p class="hint" id="rConsTxt"></p>
+      <div id="rTop"></div>
+    </div>
+    <div class="card" id="rTips">
+      <h2>Consejos gratis para usted</h2>
+    </div>
+    <div class="card" id="rSol">
+      <h2>Sistema solar que le convendría</h2>
+      <p class="hint">Estimación preliminar. Se confirma revisando su recibo y sus equipos.</p>
+      <div id="rSolRows"></div>
+    </div>
+    <div class="card">
+      <h2>¿Quiere que se lo explique con detalle?</h2>
+      <p class="hint">Al tocar el botón se abre WhatsApp con su resumen. Luego envíe por ahí una foto de su recibo de energía y, si tiene refrigeradoras, una foto de su etiqueta o placa.</p>
+      <a class="wa" id="wa" target="_blank" rel="noopener">💬 Enviar mi resumen al Ing. Frank Rado</a>
+      <div class="nav" style="margin-top:12px"><button class="btn sec" data-prev>Corregir datos</button></div>
+    </div>
+  </section>
+</main>
+<footer>Ing. Claudio Frank Christian Rado Zuñiga · Tacna · 952 801 626<br>Resultados aproximados con valores típicos de equipos y radiación solar de Tacna.</footer>
+
+<script>
+// ---- Parámetros (mismos del Excel "Motor_calculo_solar_FRZ") ----
+const P={hsp:5.5,pr:0.78,precio:0.88,dod:0.9,eff:0.95,v:24,margen:1.25,sobre:1.5,panelW:640,cob:0.9,fijo:29,sim:0.7};
+const NOSOLAR=["Ducha eléctrica","Terma eléctrica"]; // mejor con terma solar de agua
+const INV=[1000,1500,3000,3500,5000,6000,8000,10000,12000];
+const WA="51952801626";
+// equipo: [nombre, icono, W, factor arranque, horas día, horas noche]
+const EQ=[
+["Refrigeradora","🧊",150,4,6,4],["Refrigeradora vertical de tienda (visicooler)","🥤",250,4,6,4],["Congeladora","❄️",200,4,6,4],
+["Vitrina refrigerada","🍰",300,4,6,4],["Focos LED","💡",9,1,0,5],["Focos ahorradores","💡",20,1,0,5],
+["Dicroicos / focos halógenos","🔆",50,1,8,4],["Tubos fluorescentes","📏",40,1,8,2],["Televisor","📺",100,1,2,4],
+["Laptop","💻",60,1,4,2],["Computadora de escritorio","🖥️",200,1,4,2],["Router / módem","📶",15,1,12,12],
+["Lavadora","🧺",500,3,1,0],["Microondas","🍲",1100,1,0.2,0.1],["Hervidor eléctrico","☕",1500,1,0.2,0.1],
+["Plancha","👔",1000,1,0.3,0],["Licuadora","🥤",400,2,0.1,0],["Terma eléctrica","🚿",1500,1,0,1.5],
+["Ducha eléctrica","🚿",3500,1,0,0.5],["Bomba de agua","💧",750,3,0.5,0.3],["Bomba presurizadora","💧",200,3,0.5,0.5],
+["Máquina de coser industrial","🧵",400,2,6,0]];
+const qty=EQ.map(()=>0);
+const sel={};
+// ---- UI equipos ----
+const box=document.getElementById("eqs");
+EQ.forEach((e,i)=>{
+  const d=document.createElement("div");d.className="eq";
+  const ic=document.createElement("div");ic.className="ic";ic.textContent=e[1];
+  const nm=document.createElement("div");nm.className="nm";nm.textContent=e[0];
+  const s=document.createElement("small");s.textContent="≈ "+e[2]+" W";nm.appendChild(s);
+  const ct=document.createElement("div");ct.className="ct";
+  const m=document.createElement("button");m.type="button";m.textContent="−";m.setAttribute("aria-label","menos "+e[0]);
+  const o=document.createElement("output");o.textContent="0";
+  const p=document.createElement("button");p.type="button";p.textContent="+";p.setAttribute("aria-label","más "+e[0]);
+  m.onclick=()=>{qty[i]=Math.max(0,qty[i]-1);o.textContent=qty[i];d.classList.toggle("has",qty[i]>0)};
+  p.onclick=()=>{qty[i]=Math.min(99,qty[i]+1);o.textContent=qty[i];d.classList.toggle("has",qty[i]>0)};
+  ct.append(m,o,p);d.append(ic,nm,ct);box.appendChild(d);
+});
+// ---- opciones ----
+document.querySelectorAll(".opts").forEach(g=>{
+  const name=g.dataset.name,multi=g.hasAttribute("data-multi");sel[name]=multi?[]:"";
+  g.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle("sel");sel[name]=[...g.querySelectorAll(".sel")].map(x=>x.textContent);}
+    else{g.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel[name]=b.textContent;}
+  });
+});
+// ---- navegación ----
+let step=0;const steps=[...document.querySelectorAll(".step")];
+function show(n){step=n;steps.forEach(s=>s.classList.toggle("hide",+s.dataset.step!==n));
+  document.querySelectorAll("#prog span").forEach((s,i)=>s.classList.toggle("on",i<=n));window.scrollTo(0,0);}
+function val(n){
+  const err=t=>{const e=document.getElementById("e"+n);if(e)e.textContent=t;return !t;};
+  if(n===0){if(!document.getElementById("nombre").value.trim())return err("Escriba su nombre, por favor.");
+    if(!sel.tipo)return err("Elija para qué lugar es.");}
+  if(n===1){const k=+document.getElementById("kwh").value,m=+document.getElementById("monto").value;
+    if(k<0||m<0)return err("Revise los números.");}
+  if(n===2){const k=+document.getElementById("kwh").value;
+    if(!k&&!qty.some(q=>q>0))return err("Marque al menos un equipo, o escriba el consumo de su recibo en el paso 2.");}
+  if(n===3){if(!sel.objetivo.length)return err("Elija al menos una opción.");}
+  return err("");
+}
+document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{if(val(step))show(step+1)});
+document.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>show(step===4?3:step-1));
+document.getElementById("calc").onclick=()=>{if(val(3)){calcular();show(4)}};
+show(0);
+// ---- cálculo ----
+const r1=x=>Math.round(x*10)/10;
+function row(parent,a,b){const d=document.createElement("div");d.className="row";const x=document.createElement("span");x.textContent=a;const y=document.createElement("b");y.textContent=b;d.append(x,y);parent.appendChild(d);}
+function calcular(){
+  const kwhRec=+document.getElementById("kwh").value||0, monto=+document.getElementById("monto").value||0;
+  let dia=0,noc=0,pc=0,pa=0;const items=[];
+  let agua=0;
+  EQ.forEach((e,i)=>{if(!qty[i])return;const d=qty[i]*e[2]*e[4]/1000,n=qty[i]*e[2]*e[5]/1000;
+    items.push({n:e[0],q:qty[i],k:d+n});
+    if(NOSOLAR.includes(e[0])){agua+=d+n;return;}
+    dia+=d;noc+=n;pc+=qty[i]*e[2];pa+=qty[i]*e[2]*(e[3]-1);});
+  const inv=dia+noc+agua, rec=kwhRec/30;
+  // consumo de diseño para solar: recibo (o inventario) menos ducha/terma
+  const dis=Math.max((rec>0?rec:inv)-agua,0.3), fn=(dia+noc)>0?noc/(dia+noc):0.45, nocD=dis*fn;
+  const precioReal=(kwhRec>0&&monto>P.fijo)?Math.min(P.precio,(monto-P.fijo)/kwhRec):P.precio;
+  // consumo
+  document.getElementById("rCons").textContent=Math.round((rec>0?rec:inv)*30)+" kWh al mes";
+  document.getElementById("rConsTxt").textContent="Unos "+r1(rec>0?rec:inv)+" kWh al día."+(rec>0&&inv>0&&Math.abs(inv/rec-1)>0.25?" Su lista de equipos no coincide del todo con el recibo; lo revisaremos juntos.":"");
+  const top=document.getElementById("rTop");top.textContent="";
+  items.sort((a,b)=>b.k-a.k);const mx=items.length?items[0].k:1;
+  if(items.length){const h=document.createElement("p");h.className="hint";h.style.margin="10px 0 4px";h.textContent="Lo que más consume en su lugar:";top.appendChild(h);}
+  items.slice(0,4).forEach(it=>{const d=document.createElement("div");d.style.margin="8px 0";
+    const t=document.createElement("div");t.style.fontSize=".93rem";t.textContent=it.q+" × "+it.n+" – "+Math.round(it.k*30)+" kWh/mes (≈ S/ "+Math.round(it.k*30*precioReal)+")";
+    const b=document.createElement("div");b.className="bar";b.style.width=Math.max(6,it.k/mx*100)+"%";d.append(t,b);top.appendChild(d);});
+  // consejos
+  const tips=document.getElementById("rTips");tips.querySelectorAll(".tip").forEach(x=>x.remove());
+  const q=n=>{const i=EQ.findIndex(e=>e[0]===n);return i<0?0:qty[i];};
+  const addTip=t=>{const d=document.createElement("div");d.className="tip";d.textContent=t;tips.appendChild(d);};
+  if(q("Dicroicos / focos halógenos")) addTip("Sus dicroicos halógenos de 50 W se pueden cambiar por focos LED de 7 W: gastan hasta 7 veces menos y cuestan poco. Es el ahorro más rápido.");
+  if(q("Focos ahorradores")||q("Tubos fluorescentes")) addTip("Cambiar focos ahorradores y fluorescentes por LED reduce ese consumo a la mitad o menos.");
+  if(q("Ducha eléctrica")||q("Terma eléctrica")) addTip("La ducha o terma eléctrica es de lo que más consume en una casa. Una terma solar de agua puede reemplazarla casi por completo en Tacna, y suele ser más barata que paneles para producir esa misma energía.");
+  if(q("Refrigeradora")+q("Refrigeradora vertical de tienda (visicooler)")+q("Congeladora")+q("Vitrina refrigerada")>0) addTip("Para sus refrigeradoras: limpie la rejilla de atrás, revise que el empaque de la puerta cierre bien y déjelas a unos 10 cm de la pared. Si alguna tiene más de 12 años, puede estar consumiendo el doble.");
+  if(sel.cortes==="Seguido"||sel.cortes==="A veces") addTip("Como en su zona se corta la energía, un sistema con batería de litio mantiene encendidos sus equipos importantes durante el corte.");
+  if(!tips.querySelector(".tip")) addTip("Apague y desenchufe los equipos que no usa: televisores y cargadores conectados también consumen.");
+  // sistema
+  const kwp=dis/(P.hsp*P.pr), np=Math.max(1,Math.ceil(kwp*1000/P.panelW)), kwi=np*P.panelW/1000;
+  const gen=kwi*P.hsp*P.pr*30, cob=Math.min(1,gen/(dis*30))*P.cob;
+  const bkwh=nocD/(P.dod*P.eff), bah=Math.ceil(bkwh*1000/P.v/100)*100;
+  // potencia: no todo se enciende a la vez; arranque = carga simultánea + sobrepico de motores
+  const pcs=pc*P.sim, preq=Math.max(pcs*P.margen,(pcs+pa)/P.sobre), inv_=INV.find(x=>x>=preq)||INV[INV.length-1];
+  let ahorro=dis*30*cob*precioReal;
+  if(monto>0) ahorro=Math.min(ahorro,Math.max(monto-P.fijo,0));
+  const rows=document.getElementById("rSolRows");rows.textContent="";
+  row(rows,"Paneles solares",np+" de "+P.panelW+" W ("+r1(kwi)+" kW)");
+  if(sel.objetivo.some(o=>o.includes("corta")||o.includes("sin red"))||fn>0.25) row(rows,"Batería de litio",bah+" Ah a "+P.v+" V (≈ "+r1(bah*P.v/1000)+" kWh)");
+  if(pc>0) row(rows,"Inversor de onda pura",r1(inv_/1000)+" kW");
+  row(rows,"Energía solar estimada",Math.round(gen)+" kWh al mes");
+  row(rows,"Cubriría aproximadamente",Math.round(cob*100)+" % de su consumo");
+  row(rows,"Ahorro estimado",(ahorro>0?"S/ "+Math.round(ahorro)+" al mes":"-"));
+  if(monto>0) row(rows,"Su recibo pasaría de","S/ "+Math.round(monto)+" a ≈ S/ "+Math.round(Math.max(monto-ahorro,P.fijo)));
+  if(agua>0){const n=document.createElement("p");n.className="hint";n.style.marginTop="10px";n.textContent="No incluimos su ducha o terma eléctrica en los paneles: para calentar agua conviene más una terma solar. Se lo explicamos aparte.";rows.appendChild(n);}
+  // WhatsApp
+  const L=["Hola Ing. Frank, hice el diagnóstico energético:",
+   "Nombre: "+document.getElementById("nombre").value.trim(),
+   "Zona: "+(document.getElementById("zona").value||"-")+" | Lugar: "+sel.tipo+" | Pisos: "+(sel.pisos||"-"),
+   "Techo con sol: "+(sel.techo||"-")+" | Cortes: "+(sel.cortes||"-"),
+   "Recibo: "+(kwhRec||"-")+" kWh, S/ "+(monto||"-"),
+   "Equipos: "+(items.length?items.map(i=>i.q+" "+i.n).join(", "):"-"),
+   "Busco: "+sel.objetivo.join(", "),
+   "Resultado: "+np+" paneles, ahorro ≈ S/ "+Math.round(ahorro)+"/mes",
+   "Le envío la foto de mi recibo de energía."];
+  document.getElementById("wa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(L.join("\n"));
+}
+</script>
+</body>
+</html>
