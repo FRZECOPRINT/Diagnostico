@@ -46,6 +46,10 @@ input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10
 .tip{background:#fff8e6;border:1px solid #f5d88a;border-radius:12px;padding:12px;margin-top:10px;font-size:.93rem}
 .err{color:#b3261e;font-size:.88rem;min-height:1.2em;margin-top:6px}
 .hide{display:none}
+.help{background:none;border:0;color:var(--g);font-weight:700;text-decoration:underline;padding:0;margin:2px 0 8px;cursor:pointer;font-size:.93rem}
+.ej{border:1px solid var(--bd);border-radius:12px;padding:8px;margin:6px 0 4px;background:#fafcfb}
+.ej svg{width:100%;height:auto;display:block}
+.guia li{margin:6px 0;font-size:.93rem}
 footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 14px 30px}
 </style>
 </head>
@@ -94,11 +98,38 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 14px 30px}
   <!-- Paso 2 -->
   <section class="card step hide" data-step="1">
     <h2>2. Su recibo de energía</h2>
-    <p class="hint">Está en su recibo de Electrosur: «Consumo facturado» (kWh) y «Total a pagar». Si no lo tiene a la mano, puede dejarlo en blanco.</p>
+    <p class="hint">Necesitamos dos números de su recibo: el <b>consumo en kWh</b> y el <b>total a pagar</b>. Si no lo tiene a la mano, puede dejarlo en blanco.</p>
+    <p class="hint" style="margin-top:4px">Tome una foto a su recibo y búsquelos igual que en el ejemplo de abajo.</p>
+    <label class="btn sec" style="display:block;text-align:center;margin:8px 0" for="foto">📷 Tomar o subir foto de mi recibo</label>
+    <input id="foto" type="file" accept="image/*" capture="environment" class="hide">
+    <div id="fotoBox" class="hide" style="margin:8px 0">
+      <p class="hint" style="margin:0 0 6px">Su recibo (solo lo ve usted en su celular; luego puede enviarlo por WhatsApp):</p>
+      <img id="fotoPrev" alt="Foto de su recibo" style="width:100%;border-radius:10px;border:1px solid var(--bd)">
+    </div>
+    <button type="button" class="help" id="helpBtn" aria-expanded="true">📄 Ocultar el ejemplo</button>
+    <div class="ej" id="helpBox">
+      <svg viewBox="0 0 360 250" role="img" aria-label="Recibo de energía de ejemplo con el consumo en kWh y el total a pagar marcados">
+        <rect x="1" y="1" width="358" height="248" rx="8" fill="#fff" stroke="#c9d3cc"/>
+        <text x="14" y="24" font-size="13" font-weight="700" fill="#333">RECIBO DE ENERGÍA – EJEMPLO</text>
+        <text x="14" y="44" font-size="10" fill="#666">TARIFA: BT5B   ·   POTENCIA: 1.00 kW</text>
+        <text x="14" y="70" font-size="11" font-weight="700" fill="#333">DETALLE DEL CONSUMO</text>
+        <text x="14" y="88" font-size="10" fill="#555">Lectura actual ............ 3520</text>
+        <text x="14" y="103" font-size="10" fill="#555">Lectura anterior .......... 3340</text>
+        <rect x="8" y="111" width="215" height="24" rx="5" fill="#fff4c2" stroke="#f4b400" stroke-width="2.5"/>
+        <text x="14" y="127" font-size="11" font-weight="700" fill="#222">CONSUMO FACTURADO   180.00 kW.h</text>
+        <text x="14" y="152" font-size="10" fill="#555">Precio unit. S//kW.h ...... 0.7464</text>
+        <rect x="190" y="182" width="160" height="40" rx="6" fill="#fff4c2" stroke="#f4b400" stroke-width="2.5"/>
+        <text x="200" y="198" font-size="10" fill="#444">TOTAL A PAGAR</text>
+        <text x="200" y="215" font-size="15" font-weight="800" fill="#222">S/ 189.50</text>
+        <text x="232" y="128" font-size="11" font-weight="700" fill="#1f6f43">← kWh</text>
+        <text x="96" y="208" font-size="11" font-weight="700" fill="#1f6f43">Monto →</text>
+      </svg>
+      <p class="hint" style="margin:6px 0 0">Datos de ejemplo. En su recibo busque «Consumo facturado» (en kW.h) y «Total a pagar».</p>
+    </div>
     <label for="kwh">Consumo del último mes (kWh)</label>
-    <input id="kwh" type="number" inputmode="decimal" min="0" placeholder="Ej.: 219">
+    <input id="kwh" type="number" inputmode="decimal" min="0" placeholder="Ej.: 180">
     <label for="monto">Total a pagar (S/)</label>
-    <input id="monto" type="number" inputmode="decimal" min="0" placeholder="Ej.: 222.30">
+    <input id="monto" type="number" inputmode="decimal" min="0" placeholder="Ej.: 189.50">
     <div class="err" id="e1"></div>
     <div class="nav"><button class="btn sec" data-prev>Atrás</button><button class="btn pri" data-next>Siguiente</button></div>
   </section>
@@ -141,6 +172,18 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 14px 30px}
       <h2>Sistema solar que le convendría</h2>
       <p class="hint">Estimación preliminar. Se confirma revisando su recibo y sus equipos.</p>
       <div id="rSolRows"></div>
+    </div>
+    <div class="card">
+      <h2>Cómo elegir bien un sistema solar</h2>
+      <p class="hint">Consejos para que no pierda su dinero, compre donde compre.</p>
+      <ul class="guia">
+        <li><b>Batería de litio (LiFePO4), no de gel:</b> las de gel duran poco si se usan todos los días.</li>
+        <li><b>Inversor de onda pura:</b> los de «onda modificada» calientan y malogran refrigeradoras, bombas y motores.</li>
+        <li><b>Pida la ficha técnica</b> del panel, el inversor y la batería, y la <b>garantía por escrito</b>.</li>
+        <li><b>Desconfíe de los kits «para todo»:</b> el sistema se calcula según sus equipos y su horario, no al revés.</li>
+        <li><b>Protecciones eléctricas:</b> llaves, protector contra sobretensiones y cable del calibre correcto evitan incendios.</li>
+        <li><b>Para agua caliente, terma solar:</b> es más barata que calentar agua con paneles.</li>
+      </ul>
     </div>
     <div class="card">
       <h2>¿Quiere que se lo explique con detalle?</h2>
@@ -211,6 +254,10 @@ function val(n){
 document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{if(val(step))show(step+1)});
 document.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>show(step===4?3:step-1));
 document.getElementById("calc").onclick=()=>{if(val(3)){calcular();show(4)}};
+const hb=document.getElementById("helpBtn"),hx=document.getElementById("helpBox");
+hb.onclick=()=>{const o=hx.classList.toggle("hide");hb.setAttribute("aria-expanded",String(!o));hb.textContent=o?"📄 Ver dónde están estos datos en el recibo":"📄 Ocultar el ejemplo";};
+const fi=document.getElementById("foto"),fp=document.getElementById("fotoPrev");
+fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;fp.src=URL.createObjectURL(f);document.getElementById("fotoBox").classList.remove("hide");};
 show(0);
 // ---- cálculo ----
 const r1=x=>Math.round(x*10)/10;
