@@ -168,6 +168,7 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 14px 30px}
       <p class="big" id="rCons"></p>
       <p class="hint" id="rConsTxt"></p>
       <div id="rTop"></div>
+      <div id="rAviso" class="tip hide" style="margin-top:12px"></div>
     </div>
     <div class="card" id="rTips">
       <h2>Consejos gratis para Usted</h2>
@@ -264,7 +265,7 @@ const hb=document.getElementById("helpBtn"),hx=document.getElementById("helpBox"
 hb.onclick=()=>{const o=hx.classList.toggle("hide");hb.setAttribute("aria-expanded",String(!o));hb.textContent=o?"📄 Ver dónde están estos datos en el recibo":"📄 Ocultar el ejemplo";};
 const fi=document.getElementById("foto"),fp=document.getElementById("fotoPrev");
 fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;fp.src=URL.createObjectURL(f);document.getElementById("fotoBox").classList.remove("hide");leerFoto();};
-let lectura=null;
+let lectura=null, fotoEstado="";
 async function leerFoto(){
   const m=document.getElementById("lect");
   if(!GAS_URL){return;}
@@ -273,13 +274,15 @@ async function leerFoto(){
     const foto=await fotoBase64();
     const r=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"leer",foto})});
     const j=await r.json();
-    if(!j.ok||!j.datos||j.datos.es_recibo===false)throw 0;
+    if(j.ok&&j.datos&&j.datos.es_recibo===false){fotoEstado="no_recibo";m.textContent="⚠️ La foto no parece un recibo de energía. Tome una foto de su recibo de Electrosur, o escriba los dos números mirando el ejemplo.";return;}
+    if(!j.ok||!j.datos)throw 0;
     lectura=j.datos;const k=+j.datos.consumo_kwh,t=+j.datos.total_soles;
     if(k>0)document.getElementById("kwh").value=k;
     if(t>0)document.getElementById("monto").value=t;
     if(!(k>0)&&!(t>0))throw 0;
+    fotoEstado="leido";
     m.textContent="✅ Leímos su recibo: "+(k>0?k+" kWh":"consumo no visible")+" y "+(t>0?"S/ "+t:"total no visible")+". Revise que coincidan con su recibo; puede corregirlos.";
-  }catch(e){m.textContent="No pudimos leer la foto con claridad. Escriba los dos números mirando el ejemplo de abajo, o tome otra foto con más luz.";}
+  }catch(e){fotoEstado="no_leido";m.textContent="No pudimos leer la foto con claridad. Escriba los dos números mirando el ejemplo de abajo, o tome otra foto con más luz.";}
 }
 show(0);
 // ---- cálculo ----
@@ -300,6 +303,12 @@ function calcular(){
   // consumo
   document.getElementById("rCons").textContent=Math.round((rec>0?rec:inv)*30)+" kWh al mes";
   document.getElementById("rConsTxt").textContent="Unos "+r1(rec>0?rec:inv)+" kWh al día."+(rec>0&&inv>0&&Math.abs(inv/rec-1)>0.25?" Su lista de equipos no coincide del todo con el recibo; lo revisaremos juntos.":"");
+  const av=document.getElementById("rAviso");
+  if(!(kwhRec>0)){
+    av.textContent=(fotoEstado==="no_recibo"?"⚠️ La foto que tomó no parece un recibo de energía, así que no tenemos su consumo real. ":"⚠️ No tenemos los datos de su recibo de energía. ")+
+      "Este resultado se calculó solo con su lista de equipos y valores típicos: puede variar bastante. Para un resultado confiable, envíe la foto de su recibo al Ing. Frank.";
+    av.classList.remove("hide");
+  } else av.classList.add("hide");
   const top=document.getElementById("rTop");top.textContent="";
   items.sort((a,b)=>b.k-a.k);const mx=items.length?items[0].k:1;
   if(items.length){const h=document.createElement("p");h.className="hint";h.style.margin="10px 0 4px";h.textContent="Lo que más consume en su lugar:";top.appendChild(h);}
@@ -338,16 +347,16 @@ function calcular(){
    "Nombre: "+document.getElementById("nombre").value.trim(),
    "Zona: "+(document.getElementById("zona").value||"-")+" | Lugar: "+sel.tipo+" | Pisos: "+(sel.pisos||"-"),
    "Techo con sol: "+(sel.techo||"-")+" | Cortes: "+(sel.cortes||"-"),
-   "Recibo: "+(kwhRec||"-")+" kWh, S/ "+(monto||"-"),
+   "Recibo: "+(kwhRec>0?kwhRec+" kWh, S/ "+(monto||"-"):"NO ingresado"+(fotoEstado==="no_recibo"?" (la foto no era un recibo)":""))+(fotoEstado==="leido"?" (leído de la foto)":""),
    "Equipos: "+(items.length?items.map(i=>i.q+" "+i.n).join(", "):"-"),
    "Busco: "+sel.objetivo.join(", "),
-   "Resultado: "+np+" paneles, ahorro ≈ S/ "+Math.round(ahorro)+"/mes",
+   "Resultado"+(kwhRec>0?"":" (estimado solo con equipos)")+": "+np+(np===1?" panel":" paneles"), ahorro ≈ S/ "+Math.round(ahorro)+"/mes",
    "Le envío la foto de mi recibo de energía."];
   document.getElementById("wa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(L.join("\n"));
   enviar({nombre:document.getElementById("nombre").value.trim(),celular:document.getElementById("cel").value.trim(),
     zona:document.getElementById("zona").value,tipo:sel.tipo,pisos:sel.pisos,techo:sel.techo,cortes:sel.cortes,
     kwh:kwhRec,monto:monto,equipos:items.map(i=>i.q+" "+i.n).join(", "),objetivo:sel.objetivo.join(", "),
-    resultado:np+" paneles; ahorro aprox. S/ "+Math.round(ahorro)+"/mes",resumen:L.join("\n"),lectura:lectura});
+    resultado:np+(np===1?" panel":" paneles"); ahorro aprox. S/ "+Math.round(ahorro)+"/mes",resumen:L.join("\n"),lectura:lectura,foto_estado:fotoEstado||"sin foto"});
 }
 let enviado=false;
 function fotoBase64(){return new Promise(res=>{const f=fi.files&&fi.files[0];if(!f)return res("");
